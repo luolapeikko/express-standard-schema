@@ -16,12 +16,12 @@ export function startExpress(port: string | number): Promise<Application> {
 
 export function stopExpress(): Promise<void> {
 	return new Promise((resolve, reject) => {
-		if (!server) {
-			reject(new Error('no express instance found'));
-		} else {
+		if (server) {
 			server.close(() => {
 				resolve();
 			});
+		} else {
+			reject(new Error('no express instance found'));
 		}
 	});
 }

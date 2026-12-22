@@ -15,7 +15,21 @@ import type {StandardSchemaV1} from '@standard-schema/spec';
  */
 export class ValidateRequestError extends TypeError {
 	private static formatIssues(issues: readonly StandardSchemaV1.Issue[]): string {
-		return issues.map((issue) => (issue.path ? `path '${issue.path.join('.')}' ${issue.message}` : `path: '${issue.message}`)).join(', \n');
+		return issues
+			.map((issue) => (issue.path ? `path '${ValidateRequestError.pathString(issue.path)}' ${issue.message}` : `path: '${issue.message}`))
+			.join(', \n');
+	}
+	private static pathString(path: readonly (StandardSchemaV1.PathSegment | PropertyKey)[] | undefined) {
+		if (!path) {
+			return 'unknown';
+		}
+		return path.map(ValidateRequestError.pathSeg).join('.');
+	}
+	private static pathSeg(path: StandardSchemaV1.PathSegment | PropertyKey): string {
+		if (typeof path === 'object') {
+			return String(path.key);
+		}
+		return String(path);
 	}
 
 	public issues: readonly StandardSchemaV1.Issue[];
@@ -36,10 +50,8 @@ export class ValidateRequestError extends TypeError {
 	public toJSON(): Record<string, string[]> {
 		const errors: Record<string, string[]> = {};
 		for (const issue of this.issues) {
-			const path = issue.path?.join('.') ?? 'unknown';
-			if (!errors[path]) {
-				errors[path] = [];
-			}
+			const path = ValidateRequestError.pathString(issue.path);
+			errors[path] ??= [];
 			// Example shape: { 'body.name': ['Required'] }
 			errors[path].push(issue.message);
 		}

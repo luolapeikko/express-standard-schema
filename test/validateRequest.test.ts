@@ -19,7 +19,7 @@ const allSubValueBrandSchema = z.union([sub1ValueSchema, sub2ValueSchema]).brand
 type UUID = `${string}-${string}-${string}-${string}-${string}`;
 
 function isUUID(value: string): value is UUID {
-	return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+	return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(value);
 }
 
 const uuidSchema = z.string().refine(isUUID).brand('uuid');
@@ -72,7 +72,7 @@ const paramParams = {
 	}),
 } satisfies StandardMiddlewareObject;
 
-async function expectRes(path: string, init: RequestInit, status: number, text: string) {
+async function expectRes(path: string, init: RequestInit, status: number, text: string): Promise<void> {
 	const uri = new URL(`${url}/${path}`);
 	const res = await fetch(uri, init);
 	expect(await res.text()).toBe(text);
@@ -100,9 +100,9 @@ describe('validateRequest', function () {
 			'/handle/:id',
 			validateRequestHandler(
 				{
-					params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
+					params: z.object({id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
 					query: z.object({
-						id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
+						id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
 					}),
 					body: z
 						.object({
@@ -119,9 +119,9 @@ describe('validateRequest', function () {
 			'/throws/:id',
 			validateRequestHandler(
 				{
-					params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
+					params: z.object({id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
 					query: z.object({
-						id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
+						id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
 					}),
 					body: z
 						.object({
@@ -138,9 +138,9 @@ describe('validateRequest', function () {
 			'/nexterror/:id',
 			validateRequestHandler(
 				{
-					params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
+					params: z.object({id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
 					query: z.object({
-						id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
+						id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
 					}),
 					body: z
 						.object({
@@ -157,9 +157,9 @@ describe('validateRequest', function () {
 			'/dualerr/:id',
 			validateRequestHandler(
 				{
-					params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
+					params: z.object({id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
 					query: z.object({
-						id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
+						id: z.string().regex(/^\d+$/u, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
 					}),
 					body: z
 						.object({

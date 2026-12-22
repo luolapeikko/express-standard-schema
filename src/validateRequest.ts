@@ -153,10 +153,9 @@ export function validateRequestHandler<
 			}
 			await handle(req as Request<StandardParamsOutInfer<Z>, ResBody, StandardBodyOutInfer<Z>, StandardQueryOutInfer<Z>, Locals>, res, next);
 		} catch (error) {
-			if (res.headersSent) {
-				return;
+			if (!res.headersSent) {
+				next(error);
 			}
-			next(error);
 		}
 	};
 }
