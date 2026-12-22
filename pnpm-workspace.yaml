@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
+  lefthook: true
 minimumReleaseAgeExclude:
   - vite@8.3.2
   - '@biomejs/biome@2.5.15'

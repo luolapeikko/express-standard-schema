@@ -23,15 +23,15 @@ npm i @types/express @types/express-serve-static-core @standard-schema/spec --sa
 ## Usage
 
 ```typescript
-import { Router, type ErrorRequestHandler } from "express";
-import { z } from "zod";
 import {
 	validateRequest,
 	ValidateRequestError,
 	type StandardMiddlewareObject,
 	type StandardRequestInfer,
 	type StandardRequestHandlerInfer,
-} from "@luolapeikko/express-standard-schema";
+} from '@luolapeikko/express-standard-schema';
+import {Router, type ErrorRequestHandler} from 'express';
+import {z} from 'zod';
 
 const router = Router();
 
@@ -56,11 +56,11 @@ type DemoRequestHandler = StandardRequestHandlerInfer<typeof demoRequestSchema>;
 
 const handleDemo: DemoRequestHandler = (req, res) => {
 	// req.params.id, req.query.filter, and req.body.name are now typed!
-	res.status(200).send("OK");
+	res.status(200).send('OK');
 };
 
 // Apply validation to a route
-router.put("/user/:id", validateRequest(demoRequestSchema), handleDemo);
+router.put('/user/:id', validateRequest(demoRequestSchema), handleDemo);
 
 // Example Error Middleware
 export const errorMiddleware: ErrorRequestHandler = (err, _req, res, next) => {
@@ -77,63 +77,45 @@ export const errorMiddleware: ErrorRequestHandler = (err, _req, res, next) => {
 
 ```typescript
 app.post(
-  '/handle/:id',
-  validateRequestHandler(
-    {
-      params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
-      query: z.object({
-        id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
-      }),
-    },
-    (req, res, next) => {
-      res.params.id; // inferred as number
-      res.query.id; // inferred as number
-      // ...
-    },
-  ),
+	'/handle/:id',
+	validateRequestHandler(
+		{
+			params: z.object({id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive())}),
+			query: z.object({
+				id: z.string().regex(/^\d+$/, 'Invalid number string').transform(Number).pipe(z.number().int().positive()),
+			}),
+		},
+		(req, res, next) => {
+			res.params.id; // inferred as number
+			res.query.id; // inferred as number
+			// ...
+		},
+	),
 );
 ```
-
 
 ## Advanced type customization
 
 You can extend the inference types to work with your own custom `Request` and `RequestHandler` types for even more flexibility.
 
 ```typescript
-import type {
-  StandardMiddlewareObject,
-  StandardParamsInfer,
-  StandardBodyInfer,
-  StandardQueryInfer,
-} from "@luolapeikko/express-standard-schema";
+import type {StandardMiddlewareObject, StandardParamsInfer, StandardBodyInfer, StandardQueryInfer} from '@luolapeikko/express-standard-schema';
 
 // Integrate Standard Schema inference into your custom Request type.
 export type CustomStandardRequest<
-  T extends StandardMiddlewareObject,
-  ResBody = any,
-  Locals extends Record<string, unknown> = Record<string, unknown>,
-> = MyBaseRequest<
-  StandardParamsInfer<T>,
-  ResBody,
-  StandardBodyInfer<T>,
-  StandardQueryInfer<T>,
-  Locals
->;
+	T extends StandardMiddlewareObject,
+	ResBody = any,
+	Locals extends Record<string, unknown> = Record<string, unknown>,
+> = MyBaseRequest<StandardParamsInfer<T>, ResBody, StandardBodyInfer<T>, StandardQueryInfer<T>, Locals>;
 
 type DemoRequest = CustomStandardRequest<typeof demoRequestSchema>;
 
 // build RequestHandler type which uses CustomStandardRequest
 export type CustomStandardRequestHandler<
-  T extends StandardMiddlewareObject,
-  ResBody = any,
-  Locals extends Record<string, unknown> = Record<string, unknown>,
-> = (
-  req: CustomStandardRequest<T, ResBody, Locals & LocalsTokenPayload>,
-  res: Response<ResBody, Locals & LocalsTokenPayload>,
-  next: NextFunction,
-) => void;
+	T extends StandardMiddlewareObject,
+	ResBody = any,
+	Locals extends Record<string, unknown> = Record<string, unknown>,
+> = (req: CustomStandardRequest<T, ResBody, Locals & LocalsTokenPayload>, res: Response<ResBody, Locals & LocalsTokenPayload>, next: NextFunction) => void;
 
-type DemoRequestHandler = CustomStandardRequestHandler<
-  typeof demoRequestSchema
->;
-````
+type DemoRequestHandler = CustomStandardRequestHandler<typeof demoRequestSchema>;
+```

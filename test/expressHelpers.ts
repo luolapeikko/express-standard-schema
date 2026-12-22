@@ -1,5 +1,5 @@
-import Express, {type Application, type ErrorRequestHandler, type RequestHandler} from 'express';
 import type {Server} from 'http';
+import Express, {type Application, type ErrorRequestHandler, type RequestHandler} from 'express';
 import {ValidateRequestError} from '../src/ValidateRequestError';
 
 const app = Express();
